@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laptop Price Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="intro-panel">
+            <div class="intro-copy">
+                <p class="eyebrow">ANN live model</p>
+                <h1>Laptop Price Predictor</h1>
+                <p class="lede">Tune the laptop specs and get an instant price estimate from your trained neural network.</p>
+            </div>
+
+            <div class="model-stats">
+                <div>
+                    <span>{{ dataset_rows }}</span>
+                    <small>training rows</small>
+                </div>
+                <div>
+                    <span>{{ feature_count }}</span>
+                    <small>model inputs</small>
+                </div>
+                <div>
+                    <span>Live</span>
+                    <small>ann_model.pkl</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <form id="predict-form" class="predict-form">
+                <div class="form-toolbar">
+                    <div>
+                        <p class="eyebrow">Configure specs</p>
+                        <h2>Prediction Inputs</h2>
+                    </div>
+                    <button type="button" id="reset-btn" class="ghost-button">Reset</button>
+                </div>
+
+                <div class="field-grid">
+                    <label>
+                        <span>Company</span>
+                        <select name="Company">
+                            {% for value in options.Company %}
+                            <option value="{{ value }}" {% if value == defaults.Company %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Type</span>
+                        <select name="TypeName">
+                            {% for value in options.TypeName %}
+                            <option value="{{ value }}" {% if value == defaults.TypeName %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Screen size</span>
+                        <input name="Inches" type="number" min="5" max="25" step="0.1" value="{{ defaults.Inches }}" list="inches-list">
+                        <datalist id="inches-list">
+                            {% for value in options.Inches %}
+                            <option value="{{ value }}"></option>
+                            {% endfor %}
+                        </datalist>
+                    </label>
+
+                    <label>
+                        <span>RAM</span>
+                        <select name="Ram">
+                            {% for value in options.Ram %}
+                            <option value="{{ value }}" {% if value == defaults.Ram %}selected{% endif %}>{{ value }} GB</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label class="wide">
+                        <span>Screen resolution</span>
+                        <select name="ScreenResolution">
+                            {% for value in options.ScreenResolution %}
+                            <option value="{{ value }}" {% if value == defaults.ScreenResolution %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label class="wide">
+                        <span>Processor</span>
+                        <select name="Cpu">
+                            {% for value in options.Cpu %}
+                            <option value="{{ value }}" {% if value == defaults.Cpu %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Storage</span>
+                        <select name="Memory">
+                            {% for value in options.Memory %}
+                            <option value="{{ value }}" {% if value == defaults.Memory %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Operating system</span>
+                        <select name="OpSys">
+                            {% for value in options.OpSys %}
+                            <option value="{{ value }}" {% if value == defaults.OpSys %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label class="wide">
+                        <span>Graphics</span>
+                        <select name="Gpu">
+                            {% for value in options.Gpu %}
+                            <option value="{{ value }}" {% if value == defaults.Gpu %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Weight</span>
+                        <input name="Weight" type="number" min="0.4" max="8" step="0.01" value="{{ defaults.Weight }}" list="weight-list">
+                        <datalist id="weight-list">
+                            {% for value in options.Weight %}
+                            <option value="{{ value }}"></option>
+                            {% endfor %}
+                        </datalist>
+                    </label>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    <span>Predict price</span>
+                    <span aria-hidden="true">-></span>
+                </button>
+            </form>
+
+            <aside class="result-panel">
+                <div class="device-visual">
+                    <div class="screen">
+                        <div class="shine"></div>
+                        <span id="visual-brand">{{ defaults.Company }}</span>
+                    </div>
+                    <div class="base"></div>
+                </div>
+
+                <div class="price-card">
+                    <p class="eyebrow">Estimated price</p>
+                    <output id="price-output">Ready</output>
+                    <p id="result-note">Submit the specs to run your saved ANN model.</p>
+                </div>
+
+                <div class="spec-summary" id="spec-summary"></div>
+            </aside>
+        </section>
+    </main>
+
+    <script>
+        window.DEFAULT_VALUES = {{ defaults | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
